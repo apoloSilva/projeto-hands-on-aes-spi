@@ -26,7 +26,6 @@ O planejamento e estado das tarefas está no [backlog](docs/backlog.md).
 | `fm/` | Verificação formal, reservada. |
 | `upf/` | Intenção de potência, reservada. |
 | `libs/` | Bibliotecas, reservada. |
-| `build/sim/` | Arquivos gerados pela compilação e pela simulação, incluindo `simv` e `waves.fsdb`. |
 
 
 ## Executar testes das transformações (semana 4)

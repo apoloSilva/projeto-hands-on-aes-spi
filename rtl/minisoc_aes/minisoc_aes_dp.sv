@@ -17,7 +17,7 @@ module minisoc_aes_dp
     logic [127:0] add_round_key_out, sub_bytes_out;
     logic [127:0] shift_rows_out, mix_columns_out;
 
-    minisoc_aes_add_round_key u_add_round_key (.state_in  (aes_state_q),.round_key (round_key),.state_out (add_round_key_out));
+    minisoc_aes_add_round_key u_add_round_key (.state_in(aes_state_q),.round_key(round_key),.state_out(add_round_key_out));
 
     minisoc_aes_sub_bytes #(.BLOCK_WIDTH(16)) u_sub_bytes ( .sel_mode(sel_mode), .state_in(aes_state_q), .state_out(sub_bytes_out));
 
@@ -38,10 +38,10 @@ module minisoc_aes_dp
                 // Alg. 3, linhas 3, 7 e 12 (K10 a K0).
                 ST_ADD_ROUND_KEY: aes_state_q <= add_round_key_out;
 
-                // Alg. 1, linhas 5 e 10. Alg. 3, linhas 6 e 11 (inversa).
+                // Alg. 1, linhas 5 e 10 (CYPHER). Alg. 3, linhas 6 e 11 (INVCYPHER).
                 ST_SUB_BYTES: aes_state_q <= sub_bytes_out;
 
-                // Alg. 1, linhas 6 e 11. Alg. 3, linhas 5 e 10 (inversa).
+                // Alg. 1, linhas 6 e 11 (CYPHER). Alg. 3, linhas 5 e 10 (inversa).
                 ST_SHIFT_ROWS: aes_state_q <= shift_rows_out;
 
                 // Alg. 1, linha 7: antes de AddRoundKey.

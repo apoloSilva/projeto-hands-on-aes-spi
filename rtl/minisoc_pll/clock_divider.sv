@@ -8,7 +8,7 @@ module clock_divider #(parameter DIV_FACTOR = 20) (
 
 reg [$clog2(DIV_FACTOR)+1:0] counter;
 
-always @(posedge clk_in or negedge rst) begin
+always_ff @(posedge clk_in or negedge rst) begin
     if (!rst) begin
         counter <= 0;
         clk_out <= 0;

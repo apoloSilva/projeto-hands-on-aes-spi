@@ -18,7 +18,7 @@ A FSM revisada aguarda a expansão de chave e controla a sequência de operaçõ
 
 ### 1.1. Expansão de chave — `minisoc_aes_key_exp`
 
-O módulo [`minisoc_aes_key_exp.sv`](../../rtl/minisoc_aes/minisoc_aes_key_exp.sv) segue o Algoritmo 2 da FIPS 197 [1]. As quatro primeiras palavras de 32 bits recebem a chave original. As 40 restantes são calculadas por XOR, com aplicação de `ROTWORD()`, `SUBWORD()` e `Rcon` a cada quatro palavras.s
+O módulo [`minisoc_aes_key_exp.sv`](../../rtl/minisoc_aes/minisoc_aes_key_exp.sv) segue o Algoritmo 2 da FIPS 197 [1]. As quatro primeiras palavras de 32 bits recebem a chave original. As 40 restantes são calculadas por XOR, com aplicação de `ROTWORD()`, `SUBWORD()` e `Rcon` a cada quatro palavras.
 
 A expansão reutiliza quatro S-boxes de `minisoc_aes_sub_bytes` e calcula uma palavra por ciclo, totalizando 40 ciclos de cálculo. `start_exp` inicia a operação e `key_done` sinaliza sua conclusão. As mesmas 11 chaves são usadas nos dois sentidos, com `round_q` selecionando a chave disponível em `round_key`.
 

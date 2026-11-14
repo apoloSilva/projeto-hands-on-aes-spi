@@ -24,4 +24,5 @@ module minisoc_pll_mock (
             default: clk_out = 1'b0;
         endcase
     end
+
 endmodule
