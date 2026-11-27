@@ -3,11 +3,20 @@ package minisoc_pkg;
     // Parâmetros para escravo SPI.
     parameter int SPI_FRAME_WIDTH = 40;
 
-    parameter int SPI_MODE = 0; // SPI Mode 0: CPOL = 0 e CPHA = 0
+    parameter int SPI_MODE = 2'b00; // SPI Mode 0: CPOL = 0 e CPHA = 0
+
+    parameter int VERSION = 32'b00000000_00000000_00000100_00000000; // v0.5.0 — semana 5, revisão 0
+    // [31:16] versão principal
+    // [15:8]  versão secundária
+    // [7:0]   revisão
 
     // Interface nativa de memoria; reservada para as proximas semanas.
-    localparam int MEM_ADDR_WIDTH = 10;
-    localparam int MEM_DATA_WIDTH = 32;
+    parameter int MEM_ADDR_WIDTH = 10;
+    parameter int MEM_DATA_WIDTH = 32;
+
+    // Parâmetros deo frame SPI
+    parameter int PAYLOAD_WIDTH = 32;
+    parameter int REG_ADDR_WIDTH = SPI_FRAME_WIDTH - PAYLOAD_WIDTH - 1 - 1; // tamanho de 6 bits
 
     typedef enum logic [3:0] {
         ST_IDLE          = 4'd0,
@@ -29,4 +38,3 @@ package minisoc_pkg;
     parameter int unsigned RESET_RELEASE_CYCLES = 2;
 
 endpackage
-

@@ -14,7 +14,7 @@ A arquitetura, a nomenclatura, as interfaces e o mapa de registradores seguem o
 O planejamento e estado das tarefas está no [backlog](docs/backlog.md).
 
 
-## Organização (semana 4)
+## Organização (semana 5)
 
 
 | Pasta | Conteúdo |
@@ -28,7 +28,7 @@ O planejamento e estado das tarefas está no [backlog](docs/backlog.md).
 | `libs/` | Bibliotecas, reservada. |
 
 
-## Executar testes das transformações (semana 4)
+## Executar testes das transformações (semana 5)
 
 
 ```bash
@@ -48,6 +48,7 @@ make clean    # Limpeza dos arquivos gerados
 - [Relatório da semana 2](docs/reports/semana_02.md)
 - [Relatório da semana 3](docs/reports/semana_03.md)
 - [Relatório da semana 4](docs/reports/semana_04.md)
+- [Relatório da semana 4](docs/reports/semana_05.md)
 - [Microarquitetura v1.0](docs/architecture/microarquitetura_v1.0.md)
 
 
