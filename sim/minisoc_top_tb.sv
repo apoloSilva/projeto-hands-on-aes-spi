@@ -62,9 +62,9 @@ module minisoc_top_tb;
 
 
     minisoc_pll_mock u_minisoc_pll_mock (
-        .rst_n, .i_clk(clk_ref),
-        .i_enable(system_control[1]), .i_div_sel(system_control[3:2]),
-        .o_clk(clk_sys), .o_locked
+        .rst_n, .clk(clk_ref),
+        .pll_enable(system_control[1]), .pll_div_sel(system_control[3:2]),
+        .sys_clk(clk_sys), .o_locked
     );
 
 

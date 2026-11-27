@@ -1,9 +1,9 @@
 module minisoc_pll_mock (
     input  logic       rst_n,
-    input  logic       i_clk,      // Referência de 2 GHz (REQ-CLK-01).
-    input  logic       i_enable,
-    input  logic [1:0] i_div_sel,  // 00: /1, 01: /2, 10: /4, 11: /8.
-    output logic       o_clk,
+    input  logic       clk,      // Referência de 2 GHz (REQ-CLK-01).
+    input  logic       pll_enable,
+    input  logic [1:0] pll_div_sel,  // 00: /1, 01: /2, 10: /4, 11: /8.
+    output logic       sys_clk,
     output logic       o_locked
 );
 
@@ -18,17 +18,17 @@ module minisoc_pll_mock (
     // ========================================================
 
     // Divisor de frequência
-    always_ff @(posedge i_clk or negedge rst_n) begin
+    always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n)
             div_counter <= '0;
         else
-            div_counter <= div_counter + 1'b1; // Cada bit divide freq(i_clk) por 2^(n+1).
+            div_counter <= div_counter + 1'b1; // Cada bit divide freq(clk) por 2^(n+1).
     end
 
     // Seleção do clock
     always_comb begin 
-        case (i_div_sel)
-            2'b00: clk_selected = i_clk;          // 2 GHz
+        case (pll_div_sel)
+            2'b00: clk_selected = clk;          // 2 GHz
             2'b01: clk_selected = div_counter[0]; // 1 GHz
             2'b10: clk_selected = div_counter[1]; // 500 MHz
             2'b11: clk_selected = div_counter[2]; // 250 MHz
@@ -42,12 +42,12 @@ module minisoc_pll_mock (
     // quantidade pseudoaleatória de ciclos do clock de referência e então eleva o_locked.
     // ====================================================================================
 
-    always_ff @(posedge i_clk or negedge rst_n) begin
+    always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             locked       <= 1'b0;
             lock_counter <= 0;
         end
-        else if (!i_enable) begin
+        else if (!pll_enable) begin
             locked       <= 1'b0;
             lock_counter <= 0;
         end
@@ -70,7 +70,7 @@ module minisoc_pll_mock (
     // Especificação, seção 4.1, página 5: Quando desabilitado, o sinal locked permanece em 0 e o clock de sistema é mantido bloqueado.
     // ===================================================================================================
 
-    assign o_locked = rst_n && i_enable && locked;
-    assign o_clk = clk_selected & o_locked; // REQ-PLL-01: seção 11, página 14. O clock do sistema só é liberado após PLL_LOCKED.
+    assign o_locked = rst_n && pll_enable && locked;
+    assign sys_clk = clk_selected & o_locked; // REQ-PLL-01: seção 11, página 14. O clock do sistema só é liberado após PLL_LOCKED.
 
 endmodule

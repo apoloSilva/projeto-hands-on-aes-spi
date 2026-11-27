@@ -48,7 +48,7 @@ make clean    # Limpeza dos arquivos gerados
 - [Relatório da semana 2](docs/reports/semana_02.md)
 - [Relatório da semana 3](docs/reports/semana_03.md)
 - [Relatório da semana 4](docs/reports/semana_04.md)
-- [Relatório da semana 4](docs/reports/semana_05.md)
+- [Relatório da semana 5](docs/reports/semana_05.md)
 - [Microarquitetura v1.0](docs/architecture/microarquitetura_v1.0.md)
 
 

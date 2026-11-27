@@ -4,7 +4,7 @@
 ## 1. Introdução
 
 
-No projeto MiniSoC com AES-128 [1], durante a semana 05 foram desenvolvidos o front-end SPI, a lógica de transferência entre domínios de clock (CDC), o banco de registradores e o módulo [`minisoc_pll_mock.sv`](../../rtl/minisoc_pll/minisoc_pll_mock.sv). Também foram realizadas a integração entre o SPI e o PLL e a verificação desses módulos por meio do testbench autoverificável [`minisoc_top_tb.sv`](../../sim/minisoc_top_tb.sv).
+Durante a semana 05 foram desenvolvidos o front-end SPI ([`minisoc_spi.sv`](../../rtl/minisoc_spi/minisoc_spi.sv)), a lógica de transferência entre domínios de clock (CDC), o banco de registradores e o módulo [`minisoc_pll_mock.sv`](../../rtl/minisoc_pll/minisoc_pll_mock.sv). Também foram realizadas a integração entre o SPI e o PLL e a verificação desses módulos por meio do testbench autoverificável [`minisoc_top_tb.sv`](../../sim/minisoc_top_tb.sv).
 
 
 As atividades seguem os critérios de aceite do backlog e as seções 4, 5, 6 e 11 do *Block Guide - MiniSoC AES*, v1.0.0 [2].
@@ -134,7 +134,7 @@ Os campos de `SYSTEM_CONTROL` e `SYSTEM_STATUS`, definidos na seção 6.3 de [2]
 ## 4. Implementação do PLL mock
 
 
-O módulo [`minisoc_pll_mock.sv`](../../rtl/minisoc_pll/minisoc_pll_mock.sv) é um modelo RTL destinado à integração e à verificação funcional. Recebe o clock de referência de 2 GHz (`i_clk`), o reset global (`rst_n`), a habilitação (`i_enable`) e o seletor de divisor de dois bits (`i_div_sel`). Na saída, fornece o clock do sistema (`o_clk`) e o estado de lock (`o_locked`), conforme a seção 4.1 de [2].
+O módulo [`minisoc_pll_mock.sv`](../../rtl/minisoc_pll/minisoc_pll_mock.sv) é um modelo RTL destinado à verificação funcional. Recebe o clock de referência de 2 GHz (`i_clk`), o reset global (`rst_n`), a habilitação (`i_enable`) e o seletor de divisor de dois bits (`i_div_sel`). Na saída, fornece o clock do sistema (`o_clk`) e o estado de lock (`o_locked`), conforme a seção 4.1 de [2].
 
 
 
@@ -191,7 +191,7 @@ O testbench usa quatro tarefas.
 
 
 
-**'. Configuração do PLL por SPI nos quatro divisores**
+**1. Configuração do PLL por SPI nos quatro divisores**
 
 
 O teste configura os divisores `/1`, `/2`, `/4` e `/8` por SPI e mede o período de `clk_sys` após a aquisição do lock.
