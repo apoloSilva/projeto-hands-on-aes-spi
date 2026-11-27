@@ -90,14 +90,18 @@ module minisoc_top_tb;
             run_aes_case(0, 1'b1, 1);
             run_aes_case(0, 1'b0, 256);
 
-            // A última operação válida deixou DONE em 1. 
-            write_reg(6'h0E, 32'h0000_000F);
-            expect_invalid_cfg(32'd0,   3'b000);
-            expect_invalid_cfg(32'd257, 3'b000);
-            expect_invalid_cfg(32'd1,   3'b110);
-            expect_invalid_cfg(32'd1,   3'b111);
+            // A última operação válida deixou DONE em 1
+            write_reg(6'h0E, 32'h0000_000F); // devolve a posse da memória ao aes após run_aes_case
+
+						expect_invalid_cfg(32'd0,   3'b000); // ECB com 0 blocos, abaixo do mínimo de 1
+						expect_invalid_cfg(32'd257, 3'b000); // ECB com 257 blocos, acima do máximo de 256
+						expect_invalid_cfg(32'd1,   3'b110); // modo 110 reservado
+						expect_invalid_cfg(32'd1,   3'b111); // modo 111 é reservado
+
             write_reg(6'h0E, 32'h0000_000E);
             $display("PASS TESTE 3: 1 e 256 blocos e rejeição de configurações inválidas");
+ 
+
         end
 
         $finish;
