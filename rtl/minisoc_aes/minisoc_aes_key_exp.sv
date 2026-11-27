@@ -2,7 +2,7 @@
  // Baseado no Algorithm 2 Pseudocode for KEYEXPANSION() da FIPS-197
 
 module minisoc_aes_key_exp (
-    input  logic         clk, rst_n,
+    input  logic         sys_clk, rst_n,
     input  logic         start_exp,
     input  logic [127:0] key_start, // cipher key
     input  logic [3:0]   round_q,
@@ -49,7 +49,7 @@ module minisoc_aes_key_exp (
     assign sub_in = rotword(w[i_q-1]);
 
     // Copiar a chave original e expandir as demais 40 palavras.
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge sys_clk or negedge rst_n) begin
         if (!rst_n) begin
             i_q         <= Nk;
             expanding_q <= 1'b0;

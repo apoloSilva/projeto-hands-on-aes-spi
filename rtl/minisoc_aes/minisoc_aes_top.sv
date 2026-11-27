@@ -1,10 +1,8 @@
-
-
 module minisoc_aes_top
     import minisoc_pkg::*;
 (
     input  logic                      o_locked,
-    input  logic                      clk,
+    input  logic                      sys_clk,
     input  logic                      rst_n,
 
     // Configuração e estado
@@ -19,28 +17,30 @@ module minisoc_aes_top
     output logic                      mem_we,
     output logic [MEM_ADDR_WIDTH-1:0] mem_addr,
     output logic [MEM_DATA_WIDTH-1:0] mem_wdata,
-    input  logic [MEM_DATA_WIDTH-1:0] mem_rdata,
-
-    // APENAS PARA TESTE DA SEMANA 4
-    input  logic [127:0]              state_in,
-    output logic [127:0]              state_out
+    input  logic [MEM_DATA_WIDTH-1:0] mem_rdata
 
 );
 
     // Registradores e sinais internos
+
+    localparam logic [2:0] MODE_CBC = 3'd1;
+    localparam logic [2:0] MODE_CTR = 3'd5;
 
     state_t state_q;
 
     logic         start_exp;
     logic [3:0]   round_q;
     logic [1:0]   word_q;
-    logic [8:0]   block_q, blocks_done_q;
+    logic [8:0]   blocks_done_q;
 
     logic [127:0] key_q, round_key, result_block;
     logic [31:0]  num_blocks_q;
     logic [2:0]   mode_q;
     logic         decrypt_q, sel_mode;
-    logic [127:0] memory_block_q;
+    logic [127:0] memory_block_q; // guarda as palavras lidas da memória
+    logic [127:0] cbc_chain_q, aes_block_in, mem_result_block;
+    logic [127:0] iv_q;
+    logic [63:0]  counter_q;
 
     logic key_done, read_done, write_done;
     logic read_pending_q, start_sys, invalid_cfg;
@@ -55,17 +55,25 @@ module minisoc_aes_top
                          (mode_q > 3'd5)          ||
                          !o_locked;
 
-    assign start_sys = aes_control[0]; // Pressupõe pulso no domínio de clk.
+
+    assign start_sys = aes_control[0]; // Pressupõe pulso no domínio de sys_clk
 
     // 0: CIPHER(); 1: INVCIPHER().
     assign sel_mode = decrypt_q && (mode_q <= 3'd2);
+
+    assign aes_block_in = (mode_q == MODE_CTR) ? (iv_q ^ {64'b0, counter_q}) :
+                          (mode_q == MODE_CBC && !decrypt_q) ? (memory_block_q ^ cbc_chain_q) : 
+                          memory_block_q; // recebe o valor recebido da memória diretamente
+
+    assign mem_result_block = (mode_q == MODE_CTR) ? (result_block ^ memory_block_q) :
+                                                     (mode_q == MODE_CBC && decrypt_q) ? (result_block ^ cbc_chain_q) : result_block;
 
     // ========================================================
     // 2. Expansão de chave
     // ========================================================
 
-    minisoc_aes_key_exp u_key_exp (
-        .clk       (clk),
+    minisoc_aes_key_exp u_minisoc_aes_key_exp (
+        .sys_clk   (sys_clk),
         .rst_n     (rst_n),
         .start_exp (start_exp),
         .key_start (key_q),
@@ -78,12 +86,12 @@ module minisoc_aes_top
     // 3. Datapath AES
     // ========================================================
 
-    minisoc_aes_dp u_dp (
-        .clk          (clk),
+    minisoc_aes_dp u_minisoc_aes_dp (
+        .clk          (sys_clk),
         .rst_n        (rst_n),
         .sel_mode     (sel_mode), // 0: CIPHER(); 1: INVCIPHER()
         .fsm_state    (state_q),
-        .block        (memory_block_q),
+        .block        (aes_block_in),
         .round        (round_q),
         .round_key    (round_key),
         .result_block (result_block)
@@ -93,7 +101,7 @@ module minisoc_aes_top
     // 4. FSM e execução de rodadas
     // ========================================================
 
-    always_ff @(posedge clk or negedge rst_n) begin : AES_FSM
+    always_ff @(posedge sys_clk or negedge rst_n) begin : AES_FSM
         if (!rst_n) begin
             state_q       <= ST_IDLE;
             round_q       <= 4'd0;
@@ -105,18 +113,26 @@ module minisoc_aes_top
             done_q        <= 1'b0;
             error_q       <= 1'b0;
             start_exp     <= 1'b0;
+
+            cbc_chain_q <= '0;
+            iv_q        <= '0;
+            counter_q   <= '0;
         end else begin
             unique case (state_q)
 
                 ST_IDLE: begin
                     if (start_sys) begin
-                        done_q       <= 1'b0;
-                        error_q      <= 1'b0;
-                        key_q        <= cfg_key;
-                        num_blocks_q <= num_blocks;
-                        mode_q       <= aes_control[4:2];
-                        decrypt_q    <= aes_control[1];
-                        state_q      <= ST_CHECK;
+                        error_q       <= 1'b0;
+                        blocks_done_q <= '0;
+                        key_q         <= cfg_key;
+                        num_blocks_q  <= num_blocks;
+                        mode_q        <= aes_control[4:2];
+                        decrypt_q     <= aes_control[1];
+                        state_q       <= ST_CHECK;
+
+                        cbc_chain_q <= cfg_iv;
+                        iv_q        <= cfg_iv;
+                        counter_q   <= cfg_counter;
                     end
                 end
 
@@ -125,9 +141,9 @@ module minisoc_aes_top
                         error_q <= 1'b1;
                         state_q <= ST_ERROR;
                     end else begin
-                        blocks_done_q <= '0;
-                        state_q       <= ST_KEY_EXPANSION;
-                        start_exp     <= 1'b1;
+                        done_q    <= 1'b0; // movido  
+                        state_q   <= ST_KEY_EXPANSION;
+                        start_exp <= 1'b1;
                     end
                 end
 
@@ -202,19 +218,23 @@ module minisoc_aes_top
                     if (write_done) begin
                         blocks_done_q <= blocks_done_q + 9'd1;
                         state_q       <= ST_CHECK_BLOCKS;
+
+                        if (mode_q == MODE_CBC)
+                            cbc_chain_q <= decrypt_q ? memory_block_q : result_block;
+                        else if (mode_q == MODE_CTR)
+                            counter_q <= counter_q + 64'd1;
+                            
                     end else begin
                         state_q <= ST_WRITE_BLOCK;
                     end
                 end
 
-
                 ST_CHECK_BLOCKS: begin
-                    if (blocks_done_q == num_blocks_q)
+                    if (32'(blocks_done_q) == num_blocks_q)
                         state_q <= ST_DONE;
                     else
                         state_q <= ST_READ_BLOCK;
                 end
-
 
                 ST_DONE: begin
                     done_q  <= 1'b1;
@@ -231,24 +251,38 @@ module minisoc_aes_top
     // 5. Interface e controle de leitura/escrita da memória
     // ========================================================
 
-    // block_q seleciona o bloco; word_q seleciona uma das 4 palavras.
-    //assign mem_addr  = {block_q[7:0], word_q};
-    //assign mem_we    = (state_q == ST_WRITE_BLOCK);
-    //assign mem_wdata = result_block[127 - 32*word_q -: 32];
+    // O número de blocos concluídos também é o índice do bloco atuals
+    assign mem_addr   = {blocks_done_q[7:0], word_q};
+    assign mem_we     = (state_q == ST_WRITE_BLOCK);
+    assign mem_wdata  = mem_result_block[127 - 32*word_q -: 32];
+    assign read_done  = (state_q == ST_READ_BLOCK) && read_pending_q && (word_q == 2'd3);
+    assign write_done = mem_we && (word_q == 2'd3);
 
-    // A lógica de atualização de word_q e block_q, assim como
-    // a geração de read_done e write_done, será implementada
-    // na Semana 6, dedicada ao controle de acesso à memória
-    // e ao processamento de múltiplos blocos pelo AES Engine.
-
-    // 5. Interface temporária para o teste da Semana 4
-    assign memory_block_q = state_in;
-    assign state_out      = result_block;
-    assign read_done  = (state_q == ST_READ_BLOCK);
-    assign write_done = (state_q == ST_WRITE_BLOCK);
-    assign mem_we    = 1'b0;
-    assign mem_addr  = '0;
-    assign mem_wdata = '0;
+    // Lógica de acesso a memória pelo AES
+    always_ff @(posedge sys_clk or negedge rst_n) begin : MEMORY_ACCESS
+        if (!rst_n) begin
+            word_q         <= '0;
+            read_pending_q <= 1'b0;
+            memory_block_q <= '0;
+        end else begin
+            case (state_q)
+                ST_READ_BLOCK: begin
+                    // Na primeira borda de subida de sys_clk, a RAM atualiza mem_rdata
+                    // Na borda seguinte, o AES captura essa palavra em memory_block_q
+                    read_pending_q <= ~read_pending_q;
+                    if (read_pending_q) begin
+                        memory_block_q[127 - 32*word_q -: 32] <= mem_rdata;
+                        word_q <= word_q + 2'd1;
+                    end
+                end
+                ST_WRITE_BLOCK: word_q <= word_q + 2'd1; // na escrita, apenas incremente o contador da palavra
+                default: begin
+                    word_q         <= '0;
+                    read_pending_q <= 1'b0;
+                end
+            endcase
+        end
+    end
 
     // ========================================================
     // 6. Saída de status
