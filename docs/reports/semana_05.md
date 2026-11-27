@@ -146,7 +146,7 @@ f_n = \frac{f_{\mathrm{ref}}}{2^{n+1}}, \qquad n \in \{0,1,2\}
 $$
 
 
-O seletor `i_div_sel` determina se o clock selecionado será a referência ou um dos três bits do contador.
+O seletor `i_div_sel` determina se o clock selecionado será a referência ou um dos três bits do contador, atendendo à seção 4.1 de [2].
 
 
 **Tabela 3 — Frequências e períodos gerados pelo PLL mock.**
@@ -164,7 +164,6 @@ Os divisores atendem à seção 4.1 de [2], que estabelece as quatro frequência
 
 
 Na primeira borda de subida de referência em que o PLL está habilitado e sem lock, o contador regressivo `lock_counter` recebe um valor pseudoaleatório entre 5 e 15. O contador é decrementado nos ciclos seguintes e o sinal interno `locked` é ativado quando o contador vale 1. Isso segue a espera pseudoaleatória estabelecida na seção 4.1 de [2].
-Já a lógica de bloqueio e liberação do clock atende ao requisito REQ-PLL-01, que condiciona a liberação do clock do sistema à aquisição do lock.
  
 ## 5. Verificação funcional
 
@@ -203,7 +202,7 @@ O teste configura os divisores `/1`, `/2`, `/4` e `/8` por SPI e mede o período
 **Figura 4 — Configuração do PLL por SPI e formas de onda do clock nos quatro divisores.**
 
 
-O marcador **M** e o cursor **C** delimitam aproximadamente **4,84 µs** entre o desligamento do PLL em `/2` e a habilitação em `/4`, perído do qual 
+Os cursores delimitam aproximadamente **4,84 µs** entre o desligamento do PLL em `/2` e a habilitação em `/4`, perído do qual 
 o testbench aplica o reset e envia os frames SPI para configurar o PLL.
 
 
