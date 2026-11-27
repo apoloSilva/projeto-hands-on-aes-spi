@@ -8,29 +8,27 @@ O topo integra o SPI, o PLL, o AES e a memória. A memória armazena os blocos, 
 
 As atividades seguem o backlog da semana 06 e as seções 4.2, 6, 7, 8 e 9 do *Block Guide — MiniSoC AES*, v1.0.0 [2].
 
- [`minisoc_top.sv`](../../rtl/minisoc_top.sv) · [`minisoc_memory.sv`](../../rtl/minisoc_mem/minisoc_memory.sv) · [`minisoc_aes_top.sv`](../../rtl/minisoc_aes/minisoc_aes_top.sv)
+
 
 
 ## 2. Integração entre SPI, PLL e AES
 
 ### 2.1. Clocks e reset interno
-
-Como na semana 5, o banco de registradores SPI opera com o clock de referência `clk_ref` no módulo SPI.  Já o AES opera com `sys_clk` derivado do PLL mock e liberado após a lógica de lock.
-
+ 
 Em [`minisoc_top.sv`](../../rtl/minisoc_top.sv), o sinal `rst_release_n` resulta da combinação `rst_n & o_locked`. Quando essa condição é atendida, a cadeia `rst_sync` aguarda `RESET_RELEASE_CYCLES` bordas de subida de `sys_clk` para colocar `rst_sys_n` em nível alto. Se o reset global for ativado ou o PLL perder o lock, a cadeia é zerada de forma assíncrona.
 
 ### 2.2. Transferência do comando START
 
-O banco SPI definido em  [`minisoc_spi.sv`](../../rtlminisoc_spi/minisoc_spi.sv)  gera `aes_control[1] = 1` por um ciclo do clock de referência. Com o PLL em `/8`, esse pulso dura 500 ps, enquanto as bordas de subida de `sys_clk` estão separadas por 4 ns. Para transferir o comando, o topo converte o pulso em uma mudança de nível de `start_toggle_ref_q`.
+O banco SPI definido em  [`minisoc_spi.sv`](../../rtlminisoc_spi/minisoc_spi.sv)  gera `aes_control[1] = 1` por um ciclo do clock de referência `clk_ref`. Com o PLL em `/8`, esse pulso dura 500 ps, enquanto as bordas de subida de `sys_clk` estão separadas por 4 ns. 
 
-Sabendo que `clk_ref` possui um perídodo de até 8 vezes maior que o perído de `sys_clk` (PLL em `/8`), para transferir o comando sem perda, o topo converte o pulso em uma mudança de nível de `start_toggle_ref_q` que é entã entrege ao engine em `aes_control_sys[0]` por meio de um sincronizador de pulsos, similar ao que foi feito para a lógica de CDC em [`minisoc_spi.sv`](../../rtlminisoc_spi/minisoc_spi.sv) 
+Sabendo que `clk_ref` possui um perídodo de até 8 vezes maior que o perído de `sys_clk`, para transferir o comando sem perda, o topo converte o pulso em uma mudança de nível de `start_toggle_ref_q` que entrega `aes_control[0]` na forma de `aes_control_sys[0]` utilizando um sincronizador de pulsos, similar ao que foi feito para a lógica de CDC em [`minisoc_spi.sv`](../../rtlminisoc_spi/minisoc_spi.sv) 
 
 
 ## 3. Memória compartilhada
 
 ### 3.1. Organização e interface
 
-A memória possui 1024 palavras de 32 bits em uma única porta síncrona. Na borda de subida do clock, `wr_en = 1` grava `wdata` no endereço `addr`. Com `wr_en = 0`, a RAM atualiza `rdata` com a palavra lida. Durante uma escrita, `rdata` mantém o valor da última leitura. O conteúdo inicial é indefinido e a memória não possui reset funcional.
+A memória possui 1024 palavras de 32 bits em uma única porta síncrona. Na borda de subida do clock, `wr_en = 1` grava `wdata` no endereço `addr`. Com `wr_en = 0`, a memória atualiza `rdata` com a palavra lida. Durante uma escrita, `rdata` mantém o valor da última leitura. O conteúdo inicial é indefinido e a memória não possui reset funcional.
 
 Cada bloco AES ocupa quatro endereços consecutivos. A palavra de menor endereço corresponde aos bits `[127:96]` do bloco, e a de maior endereço corresponde aos bits `[31:0]`.  
 
@@ -60,7 +58,7 @@ O endereço da memória é formado por `{blocks_done_q[7:0], word_q}`. `blocks_d
 
 Em `ST_READ_BLOCK`,  `mem_rdata` é atualizada em uma borda de subida de `sys_clk`. Na borda seguinte, o AES captura o dado em `memory_block_q` e avança `word_q`. O sinal `read_pending_q` distingue essas duas etapas. .
 
-Em `ST_WRITE_BLOCK`, `mem_we` fica ativo e a RAM grava uma palavra a cada borda de subida. 
+Em `ST_WRITE_BLOCK`, `mem_we` fica ativo e é gravada uma palavra a cada borda de subida. 
 
 ### 4.3. Modo ECB (`MODE = 3'b000`)
 
@@ -76,7 +74,7 @@ O registrador `cbc_chain_q` recebe `cfg_iv` ao capturar `START`. Para os blocos 
 
 
 - Na **cifragem**, `ST_LOAD_STATE` carrega o resultado do XOR entre o bloco em claro e `cbc_chain_q`. O AES cifra esse valor. Em `ST_WRITE_BLOCK`, a saída do AES é gravada na memória e, na quarta escrita, também é registrada em `cbc_chain_q`.
-- Na **decifragem**, `ST_LOAD_STATE` carrega diretamente o bloco cifrado. O resultado do AES inverso é combinado por XOR com `cbc_chain_q` antes de ser escrito. Na quarta escrita, o valor que atualiza `cbc_chain_q` vem de `memory_block_q`, que conserva o bloco cifrado original durante a sobrescrita da RAM.
+- Na **decifragem**, `ST_LOAD_STATE` carrega diretamente o bloco cifrado. O resultado do AES inverso é combinado por XOR com `cbc_chain_q` antes de ser escrito. Na quarta escrita, o valor que atualiza `cbc_chain_q` vem de `memory_block_q`, que conserva o bloco cifrado original durante a sobrescrita da memória.
 
 ![Cifragem e decifragem no modo CBC](<images_sem_06/aes_cbc.png>)
 
@@ -93,41 +91,34 @@ A cifragem e a decifragem CTR usam o AES direto. Com o mesmo IV e o mesmo contad
 
 **Figura 6 — Modo CTR. (a) Cifragem. (b) Decifragem.**
 
+
+
+
 ## 5. Verificação funcional
 
-O testbench autoverificável instancia `minisoc_top` e configura o sistema por meio do mestre SPI. O mestre opera com `clk_ext` de 250 MHz e SCLK de 25 MHz. O PLL foi configurado em `/2`, com `sys_clk` de 1 GHz. [`minisoc_top_tb.sv`](../../sim/minisoc_top_tb.sv)
+O testbench instancia `minisoc_top` e configura o sistema por meio do mestre SPI. O mestre opera com `clk_ext` de 250 MHz e SCLK de 25 MHz. O PLL foi configurado em `/8`, com `sys_clk` de 250 MHz. [`minisoc_top_tb.sv`](../../sim/minisoc_top_tb.sv)
 
 A sequência principal de testes usa um único bloco `initial`, com três escopos `begin/end` executados em ordem.
 
-
-
-**1. AES Engine e escrita in-place na memória (`teste_aes_engine_memory`)**
+**1. AES Engine e escrita in-place na memória (`teste_engine`)**
 
 O testbench carrega dois blocos pela interface `MEMORY DATA`, configura a cifragem ECB por SPI e envia `START` após a liberação do AES. Ao término da operação, devolve o acesso à memória à interface externa e compara as oito palavras nos endereços originais com os resultados esperados.
 
 No status final, o teste verifica `DONE = 1`, `BUSY = 0`, `ERROR = 0` e `BLOCKS_DONE = 2`.
 
-![Cifragem ECB de dois blocos e escrita in-place no Verdi](<images_sem_06/verdi_teste_1.png>)
+**2. Cifragem e decifragem em CBC e CTR (`teste_modos`)**
 
-**Figura 7 — Cifragem ECB de dois blocos e escrita in-place na memória.**
-
-**2. Cifragem e decifragem em ECB, CBC e CTR (`teste_modos`)**
-
-O testbench executa seis casos, com dois blocos por caso. Para cada modo, cifra os blocos em claro e compara a saída com os vetores cifrados de referência. Na decifragem, usa esses vetores como entrada e verifica se os blocos em claro são recuperados. Nos dois sentidos, a comparação é feita nos endereços originais.
-
-Os vetores de ECB e CBC foram conferidos no CrypTool com AES-128 e sem preenchimento. Para CTR, o CrypTool em modo ECB foi usado para cifrar os blocos formados pelo XOR entre o IV e o contador estendido com zeros para 128 bits. O XOR dessas saídas com os blocos em claro produziu os valores esperados no testbench.
-
-![Cifragem e decifragem em ECB, CBC e CTR no Verdi](<images_sem_06/verdi_teste_2.png>)
-
-**Figura 8 — Cifragem e decifragem nos modos ECB, CBC e CTR.**
+O testbench executa quatro casos, com dois blocos por caso. Em CBC e CTR, cifra os blocos em claro e compara a saída com os vetores cifrados de referência. Na decifragem, usa esses vetores como entrada e verifica se os blocos em claro são recuperados. Nos dois sentidos, a comparação é feita nos endereços originais. 
+os vetores utilizados foram obtidos a partir da ferramenta CryTool 2.1.
+ 
 
 **3. Quantidade de blocos e configurações inválidas (`teste_blocos_e_configuracoes`)**
 
-O testbench executa a cifragem ECB com **1, 2 e 256 blocos**. Para cada quantidade, confere `BLOCKS_DONE` e compara o resultado em todos os endereços usados. O caso de 256 blocos ocupa as 1024 palavras da memória, do endereço 0 ao 1023.
+O testbench decifra **1 bloco em ECB** e cifra **256 blocos em ECB**. Nos dois casos, confere `BLOCKS_DONE` e compara o resultado em todos os endereços usados. O caso de 256 blocos ocupa as 1024 palavras da memória, do endereço 0 ao 1023. O caso de 2 blocos é coberto pelo Teste 1.
 
-Após a última operação válida, o testbench envia os comandos com configurações inválidas e lê `AES_STATUS` por SPI.
+Após a última operação válida, o testbench envia os comandos com configurações inválidas e lê `AES_STATUS` por SPI. Para os quatro casos, o valor esperado de `AES_STATUS[11:0]` é `12'h006`.
 
-**Tabela 3 — Configurações inválidas verificadas.**
+**Tabela 2 — Configurações inválidas verificadas.**
 
 | `NUM_BLOCKS` | `MODE` | Motivo da rejeição |
 |---:|:---:|---|
@@ -136,13 +127,14 @@ Após a última operação válida, o testbench envia os comandos com configura�
 | `1` | `110` | Modo reservado. |
 | `1` | `111` | Modo reservado. |
 
-Para os quatro casos, o valor esperado de `AES_STATUS[11:0]` é `12'h006`. O bit `ERROR` indica a rejeição, `DONE` permanece ativo desde a última operação válida, e `BUSY` e `BLOCKS_DONE` ficam em zero.
+**4. Resultado dos três testes**
 
-![Verificação da quantidade de blocos e das configurações inválidas no Verdi](<images_sem_06/verdi_teste_3.png>)
+![Resultado dos três testes da semana 06 no terminal](<images_sem_06/resultado_semana_06.png>)
 
-**Figura 9 — Verificação da quantidade de blocos e da rejeição de configurações inválidas.**
+**Figura 7 — Resultado da simulação no VCS.**
 
-Os três escopos registraram `PASS` na simulação integrada no Verilator.
+A captura mostra `PASS TESTE 1` após a cifragem ECB de dois blocos e `PASS TESTE 2` após as quatro execuções de cifragem e decifragem em CBC e CTR. Antes de `PASS TESTE 3`, o terminal registra a decifragem ECB de um bloco, a cifragem ECB de 256 blocos e as quatro rejeições com `status=00000006` (`ERROR`).
+
  
 ## 6. Conclusão
 

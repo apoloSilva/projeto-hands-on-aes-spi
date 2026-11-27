@@ -54,7 +54,7 @@ module minisoc_top_tb;
         .mem_clk, .mem_i_wr_en, .mem_i_addr, .mem_i_data, .mem_o_data
     );
 
-    // BUSY pode subir e cair entre duas leituras por SPI.
+    // BUSY pode subir e cair entre duas leituras por SPI
     always @(posedge u_minisoc_top.aes_status[0])
         if (rst_n) saw_aes_busy = 1'b1;
 
@@ -90,7 +90,7 @@ module minisoc_top_tb;
             run_aes_case(0, 1'b1, 1);
             run_aes_case(0, 1'b0, 256);
 
-            // A última operação válida deixou DONE em 1.
+            // A última operação válida deixou DONE em 1. 
             write_reg(6'h0E, 32'h0000_000F);
             expect_invalid_cfg(32'd0,   3'b000);
             expect_invalid_cfg(32'd257, 3'b000);
@@ -118,7 +118,7 @@ module minisoc_top_tb;
         rst_n = 1'b1;
         saw_aes_busy = 1'b0;
 
-        // Carrega a memória externa, da palavra mais significativa à menos significativa.
+        // carrega a memória externa a palavra mais significativa à menos significativa
         mem_i_wr_en = 1'b1;
         for (int block_index = 0; block_index < num_blocks; block_index++) begin
             input_block = decrypt ? CIPHER[mode_index][block_index % 2] : PLAIN[block_index % 2];
@@ -139,10 +139,10 @@ module minisoc_top_tb;
         write_reg(6'h0A, 32'(num_blocks));
         aes_control = {27'b0, MODES[mode_index], decrypt, 1'b0};
         write_reg(6'h0B, aes_control);
-        write_reg(6'h0E, 32'h0000_000E); // PLL habilitado em /8, memória externa.
+        write_reg(6'h0E, 32'h0000_000E); // PLL habilitado em /8, memória externa
         do read_reg(6'h0F, status); while (status[0] !== 1'b1);
         wait (u_minisoc_top.rst_sys_n === 1'b1);
-        write_reg(6'h0E, 32'h0000_000F); // Transfere a memória para o AES.
+        write_reg(6'h0E, 32'h0000_000F); // transfere a memória para o AES
         write_reg(6'h0B, aes_control | 32'd1); // START
 
         do begin
@@ -154,7 +154,7 @@ module minisoc_top_tb;
         if (!saw_aes_busy || status[0] !== 1'b0 || status[11:3] !== 9'(num_blocks))
             $fatal(1, "BUSY ou BLOCKS_DONE incorreto: modo=%b decrypt=%b blocos=%0d status=%h", MODES[mode_index], decrypt, num_blocks, status);
 
-        // Devolve a memória ao mestre externo e lê os mesmos endereços.
+        // Devolve a memória ao mestre externo e lê os mesmos endereços
         write_reg(6'h0E, 32'h0000_000E);
         for (int block_index = 0; block_index < num_blocks; block_index++) begin
             expected_block = decrypt ? PLAIN[block_index % 2] : CIPHER[mode_index][block_index % 2];
@@ -162,7 +162,8 @@ module minisoc_top_tb;
                 mem_i_addr = MEM_ADDR_WIDTH'(4*block_index + word_index);
                 pulse_mem_clk();
                 if (mem_o_data !== expected_block[127 - 32*word_index -: 32])
-                    $fatal(1, "Resultado incorreto: modo=%b decrypt=%b bloco=%0d palavra=%0d esperado=%h recebido=%h", MODES[mode_index], decrypt, block_index, word_index, expected_block[127 - 32*word_index -: 32], mem_o_data);
+                    $fatal(1, "Resultado incorreto: modo=%b decrypt=%b bloco=%0d palavra=%0d esperado=%h recebido=%h", 
+														MODES[mode_index], decrypt, block_index, word_index, expected_block[127 - 32*word_index -: 32], mem_o_data);
             end
         end
 
