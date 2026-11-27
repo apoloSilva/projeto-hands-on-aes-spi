@@ -1,4 +1,4 @@
-acklog - MiniSoC AES (RTL Design Track)
+# Backlog - MiniSoC AES (RTL Design Track)
 
 
 Planejamento atualizado conforme o cronograma revisado em 27/10/2026 e o **Block Guide - MiniSoC AES**, v1.0.0. O projeto tem 13 semanas de entrega, com encerramento em 29/01/2027 e recesso de 21/12/2026 a 03/01/2027. A Semana 1 permanece registrada conforme o backlog anterior; as Semanas 2 a 13 seguem o novo cronograma.
