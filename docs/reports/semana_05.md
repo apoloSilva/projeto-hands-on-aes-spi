@@ -233,6 +233,8 @@ A Figura 6 apresenta o resultado da execução completa do testbench no VCS.
 O testbench registrou `PASS` para os quatro divisores do PLL. As verificações do banco de registradores também passaram, incluindo a escrita e a leitura dos registradores R/W e a proteção contra escrita em `AES_STATUS`, `VERSION` e `SYSTEM_STATUS`.
 
 
+O aviso do Verdi indica que o arquivo de formas de onda `waves.fsdb` já existia e foi sobrescrito pela nova execução.
+
 
 ## 6. Conclusão
 

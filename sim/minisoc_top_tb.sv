@@ -188,13 +188,12 @@ module minisoc_top_tb;
     /////////////////////////////////////////////////////////////////
 
 
-    // Aplica o reset e aguarda quatro bordas de descida de clk_ext.
+    // Aplica o reset e aguarda quatro bordas de descida de clk_ref.
     // Libera o reset na borda de descida seguinte de clk_ref.
     task automatic apply_reset();
         @(negedge clk_ref);
         rst_n = 1'b0;
-        repeat (4) @(negedge clk_ext);
-        @(negedge clk_ref);
+        repeat (4) @(negedge clk_ref);
         rst_n = 1'b1;
 
 
@@ -217,7 +216,7 @@ module minisoc_top_tb;
         start_r = 1'b0;
 
 
-        do @(negedge clk_ext); while (rx_valid_w !== 1'b1);
+        do @(negedge clk_ext); while (rx_valid_w !== 1'b1); // loop até rx_valid_w = 1 
     endtask
 
 
@@ -245,7 +244,7 @@ module minisoc_top_tb;
 
         // Em SYSTEM_CONTROL, os bits [3:2] selecionam o divisor.
         // O bit [1] habilita o PLL e o bit [0] mantém MEM_SEL_AES em zero.
-        send_frame({1'b0, 6'h0E, 1'b0, {28'b0, div_sel, 1'b1, 1'b0}});
+        send_frame({1'b0, 6'h0E, 1'b0, {28'b0, div_sel, 1'b1, 1'b0}}); //
 
 
         // Confere a escrita pela saída do banco de registradores.
