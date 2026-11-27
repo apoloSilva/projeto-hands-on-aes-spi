@@ -87,12 +87,13 @@ module minisoc_top_tb;
         // TESTE 3 - QUANTIDADE DE BLOCOS E CONFIGURAÇÕES INVÁLIDAS
         ////////////////////////////////////////
         begin : teste_blocos_e_configuracoes
-            run_aes_case(0, 1'b1, 1);
+            run_aes_case(0, 1'b1, 1);  
             run_aes_case(0, 1'b0, 256);
 
             // A última operação válida deixou DONE em 1
             write_reg(6'h0E, 32'h0000_000F); // devolve a posse da memória ao aes após run_aes_case
-
+						
+						//{num_blocks, mode}
 						expect_invalid_cfg(32'd0,   3'b000); // ECB com 0 blocos, abaixo do mínimo de 1
 						expect_invalid_cfg(32'd257, 3'b000); // ECB com 257 blocos, acima do máximo de 256
 						expect_invalid_cfg(32'd1,   3'b110); // modo 110 reservado
@@ -117,12 +118,13 @@ module minisoc_top_tb;
         logic [127:0] input_block, expected_block;
 
         @(negedge clk_ref);
-        rst_n = 1'b0;
+        rst_n = 1'b0; // reinicia o sistema
         repeat (32) @(negedge clk_ref);
         rst_n = 1'b1;
         saw_aes_busy = 1'b0;
-
-        // carrega a memória externa a palavra mais significativa à menos significativa
+				
+				// a interface externa tem o controle da memória após reset
+        // carrega da memória externa a palavra mais significativa à menos significativa
         mem_i_wr_en = 1'b1;
         for (int block_index = 0; block_index < num_blocks; block_index++) begin
             input_block = decrypt ? CIPHER[mode_index][block_index % 2] : PLAIN[block_index % 2];
@@ -132,8 +134,9 @@ module minisoc_top_tb;
                 pulse_mem_clk();
             end
         end
-        mem_i_wr_en = 1'b0;
-
+        mem_i_wr_en = 1'b0; // desativa escrita
+				
+				// transfer KEY e IV via SPI
         for (int index = 0; index < 4; index++) begin
             write_reg(6'(index), KEY[127 - 32*index -: 32]);
             write_reg(6'(4 + index), IV[127 - 32*index -: 32]);
