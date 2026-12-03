@@ -1,9 +1,14 @@
 package minisoc_pkg;
 
+		// Parâmetros do núcleo AES
+    parameter logic [2:0] MODE_ECB = 3'd0;
+    parameter logic [2:0] MODE_CBC = 3'd1;
+    parameter logic [2:0] MODE_CTR = 3'd5;
+
     // Parâmetros para escravo SPI.
     parameter int SPI_FRAME_WIDTH = 40;
 
-    parameter int SPI_MODE = 2'b00; // SPI Mode 0: CPOL = 0 e CPHA = 0
+    parameter logic [1:0] SPI_MODE = 2'b00; // SPI Mode 0: CPOL = 0 e CPHA = 0
 
     parameter int VERSION = 32'b00000000_00000000_00000100_00000000; // v0.5.0 — semana 5, revisão 0
     // [31:16] versão principal
@@ -14,7 +19,7 @@ package minisoc_pkg;
     parameter int MEM_ADDR_WIDTH = 10;
     parameter int MEM_DATA_WIDTH = 32;
 
-    // Parâmetros deo frame SPI
+    // Parâmetros do frame SPI
     parameter int PAYLOAD_WIDTH = 32;
     parameter int REG_ADDR_WIDTH = SPI_FRAME_WIDTH - PAYLOAD_WIDTH - 1 - 1; // tamanho de 6 bits
 

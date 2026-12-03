@@ -23,8 +23,6 @@ module minisoc_aes_top
 
     // Registradores e sinais internos
 
-    localparam logic [2:0] MODE_CBC = 3'd1;
-    localparam logic [2:0] MODE_CTR = 3'd5;
 
     state_t state_q;
 
@@ -55,18 +53,22 @@ module minisoc_aes_top
                          (mode_q > 3'd5)          ||
                          !o_locked;
 
-
     assign start_sys = aes_control[0]; // Pressupõe pulso no domínio de sys_clk
 
     // 0: CIPHER(); 1: INVCIPHER().
-    assign sel_mode = decrypt_q && (mode_q <= 3'd2);
+    assign sel_mode = decrypt_q && (mode_q <= 3'd2); // apenas os modos ECB, CBC e PCBC usam INVCIPHER()
 
-    assign aes_block_in = (mode_q == MODE_CTR) ? (iv_q ^ {64'b0, counter_q}) :
-                          (mode_q == MODE_CBC && !decrypt_q) ? (memory_block_q ^ cbc_chain_q) : 
-                          memory_block_q; // recebe o valor recebido da memória diretamente
+    assign aes_block_in = (mode_q == MODE_ECB)               ? memory_block_q									:
+													(mode_q == MODE_CBC && !decrypt_q) ? (memory_block_q ^ cbc_chain_q) :
+													(mode_q == MODE_CBC &&  decrypt_q) ? memory_block_q									:
+                          (mode_q == MODE_CTR)               ? (iv_q ^ {64'b0, counter_q})		:
+                          '0;
 
-    assign mem_result_block = (mode_q == MODE_CTR) ? (result_block ^ memory_block_q) :
-                                                     (mode_q == MODE_CBC && decrypt_q) ? (result_block ^ cbc_chain_q) : result_block;
+    assign mem_result_block = (mode_q == MODE_ECB)							 ? result_block										 :
+                              (mode_q == MODE_CBC && decrypt_q)  ? (result_block ^ cbc_chain_q)    :
+                              (mode_q == MODE_CBC && !decrypt_q) ? result_block                    :
+                              (mode_q == MODE_CTR)						   ? (result_block ^ memory_block_q) :
+                              '0;
 
     // ========================================================
     // 2. Expansão de chave
@@ -141,7 +143,7 @@ module minisoc_aes_top
                         error_q <= 1'b1;
                         state_q <= ST_ERROR;
                     end else begin
-                        done_q    <= 1'b0; // movido  
+                        done_q    <= 1'b0; // zera o done de operação anterior   
                         state_q   <= ST_KEY_EXPANSION;
                         start_exp <= 1'b1;
                     end
@@ -223,7 +225,7 @@ module minisoc_aes_top
                             cbc_chain_q <= decrypt_q ? memory_block_q : result_block;
                         else if (mode_q == MODE_CTR)
                             counter_q <= counter_q + 64'd1;
-                            
+                           
                     end else begin
                         state_q <= ST_WRITE_BLOCK;
                     end
@@ -241,7 +243,10 @@ module minisoc_aes_top
                     state_q <= ST_IDLE;
                 end
 
-                ST_ERROR: state_q <= ST_IDLE;
+                ST_ERROR: begin state_q <= ST_IDLE;
+										//done_q    <= 1'b0; // zera o done de operação anterior  
+								end
+
                 default:  state_q <= ST_IDLE;
             endcase
         end
@@ -293,12 +298,8 @@ module minisoc_aes_top
         blocks_done_q,  // [11:3]
         error_q,        // [2]
         done_q,         // [1]
-        (state_q != ST_IDLE && state_q != ST_ERROR) // [0] BUSY
+        (state_q != ST_IDLE && state_q != ST_ERROR)
     };
 
 endmodule
-
-
-
-
 
