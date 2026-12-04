@@ -64,7 +64,7 @@ Em `ST_WRITE_BLOCK`, `mem_we` fica ativo e é gravada uma palavra a cada borda d
 
 Em ECB, cada bloco é processado de forma independente. O datapath recebe diretamente `memory_block_q`, e sua saída é gravada nas posições originais. O bit `DECRYPT` seleciona a cifragem AES ou a transformação inversa.
 
-![Cifragem e decifragem no modo ECB](<images_sem_06/aes_ecb.png>)
+![Cifragem e decifragem no modo ECB](<imagens_sem_06/aes_ecb.png>)
 
 **Figura 4 — Modo ECB. (a) Cifragem. (b) Decifragem.**
 
@@ -76,7 +76,7 @@ O registrador `cbc_chain_q` recebe `cfg_iv` ao capturar `START`. Para os blocos 
 - Na **cifragem**, `ST_LOAD_STATE` carrega o resultado do XOR entre o bloco em claro e `cbc_chain_q`. O AES cifra esse valor. Em `ST_WRITE_BLOCK`, a saída do AES é gravada na memória e, na quarta escrita, também é registrada em `cbc_chain_q`.
 - Na **decifragem**, `ST_LOAD_STATE` carrega diretamente o bloco cifrado. O resultado do AES inverso é combinado por XOR com `cbc_chain_q` antes de ser escrito. Na quarta escrita, o valor que atualiza `cbc_chain_q` vem de `memory_block_q`, que conserva o bloco cifrado original durante a sobrescrita da memória.
 
-![Cifragem e decifragem no modo CBC](<images_sem_06/aes_cbc.png>)
+![Cifragem e decifragem no modo CBC](<imagens_sem_06/aes_cbc.png>)
 
 **Figura 5 — Modo CBC. Cifragem na parte superior e decifragem na parte inferior.**
 
@@ -87,7 +87,7 @@ O engine registra `cfg_iv` em `iv_q` e `cfg_counter` em `counter_q` ao capturar 
 
 A cifragem e a decifragem CTR usam o AES direto. Com o mesmo IV e o mesmo contador inicial, aplicar o XOR novamente recupera os dados em claro.
 
-![Cifragem e decifragem no modo CTR](<images_sem_06/aes_ctr.png>)
+![Cifragem e decifragem no modo CTR](<imagens_sem_06/aes_ctr.png>)
 
 **Figura 6 — Modo CTR. (a) Cifragem. (b) Decifragem.**
 
@@ -129,7 +129,7 @@ Após a última operação válida, o testbench envia os comandos com configura�
 
 **4. Resultado dos três testes**
 
-![Resultado dos três testes da semana 06 no terminal](<images_sem_06/resultado_semana_06.png>)
+![Resultado dos três testes da semana 06 no terminal](<imagens_sem_06/resultado_semana_06.png>)
 
 **Figura 7 — Resultado da simulação no VCS.**
 
