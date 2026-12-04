@@ -34,11 +34,13 @@ O planejamento e estado das tarefas está no [backlog](docs/backlog.md).
 
 
 ```bash
+source /Tools/synopsys-scripts/snps.sh # Configura o ambiente
+
 make syntax   # Análise dos arquivos SystemVerilog
 make compile  # Compilação e elaboração
 make run      # Execução da simulação
 make clean    # Limpeza dos arquivos gerados
-make synth    # Primeira síntese (WIP)
+make synth    # Primeira síntese (WIP) — Semana 07
 ```
 
 
@@ -53,7 +55,7 @@ make synth    # Primeira síntese (WIP)
 - [Relatório da semana 4](docs/reports/semana_04.md)
 - [Relatório da semana 5](docs/reports/semana_05.md)
 - [Relatório da semana 6](docs/reports/semana_06.md)
-- [Relatório da semana 6](docs/reports/semana_07.md)
+- [Relatório da semana 7](docs/reports/semana_07.md)
 - [Microarquitetura v1.0](docs/architecture/microarquitetura_v1.0.md)
 
 

@@ -85,7 +85,7 @@ O testbench da semana 07 executa a cifragem e a decifragem em ECB, CBC e CTR a p
 Para cada modo, `run_aes_case` carrega a entrada na memória e comanda o AES. A chamada seguinte a `read_mem` grava o resultado cifrado byte a byte no arquivo correspondente. Esse arquivo é usado na decifragem, e os 23 blocos recuperados são comparados com os blocos do texto original, incluindo o preenchimento.
 
 
-![Resultados da simulação no VCS para ECB, CBC e CTR](imagens_sem_06/resultados_semana_07.png)
+![Resultados da simulação no VCS para ECB, CBC e CTR](imagens_sem_07/resultados_semana_07.png)
 
 
 **Figura 2 — Resultados da simulação funcional no VCS para ECB, CBC e CTR.**
