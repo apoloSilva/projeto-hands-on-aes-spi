@@ -6,6 +6,7 @@ TB_DIR     := sim
 SYNTH_DIR  := synth
 FORMAL_DIR := fm
 SIM_OUT := build/sim
+GATE_OUT := build/gate
 
 # ==========================================
 # Arquivos
@@ -29,6 +30,9 @@ $(SIM_OUT):
 # ==========================================
 RTL_TOP := minisoc_top
 TB_TOP  := minisoc_top_tb
+GATE_NETLIST := $(SYNTH_DIR)/$(RTL_TOP)_syn.v
+
+
 
 # Arquivo de formas de onda gerado pelo testbench
 WAVE_FILE := waves.fsdb
@@ -38,7 +42,7 @@ TIMESCALE ?= 1ns/1ps
 # ==========================================
 # Flags das ferramentas comerciais
 # ==========================================
-VLOGAN_FLAGS = -full64 -sverilog -kdb +lint=all +define+FSDB
+VLOGAN_FLAGS = -full64 -sverilog -kdb +lint=all +define+FSDB +incdir+$(abspath $(TB_DIR))
 VCS_FLAGS = -full64 -timescale=$(TIMESCALE) -debug_access+all -kdb
 
 # ==========================================
@@ -68,6 +72,7 @@ compile: syntax
 run: compile
 	cd "$(SIM_OUT)" && ./simv
 
+
 # ==========================================
 # Abrir waveform
 # ==========================================
@@ -81,7 +86,7 @@ wave:
 # Síntese (não implementado)
 # ==========================================
 synth: clean_synth
-	CLK_PERIOD=6 dc_shell -f $(SYNTH_DIR)/synth.tcl
+	CLK_PERIOD=10 dc_shell -f $(SYNTH_DIR)/synth.tcl
 
 # ==========================================
 # Verificação formal usando formality  (não implementado)
@@ -133,4 +138,4 @@ clean_fm:
 # ==========================================
 clean: clean_sim clean_synth clean_fm
 
-.PHONY: syntax compile run wave synth clean clean_sim clean_synth gen_fm fm_run rungui clean_fm
+.PHONY: syntax compile run run_gate wave synth clean clean_sim clean_synth gen_fm fm_run rungui clean_fm
