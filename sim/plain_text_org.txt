@@ -1,0 +1,1 @@
+Advanced Encryption Standard (AES) is a symmetric block cipher that encrypts data in 128-bit blocks. However, AES alone can only encrypt single blocks. To encrypt larger amounts of data securely, we need modes of operation that define how multiple blocks are processed. This guide covers the most important AES modes with practical Go implementations.
