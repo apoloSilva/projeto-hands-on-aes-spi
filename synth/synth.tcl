@@ -25,25 +25,6 @@ set_app_var search_path [list \
 set TOP minisoc_top
 
 # -------------------------------------------------------------------------
-# Período do clock
-# -------------------------------------------------------------------------
-
-# Deve ser informado na execução, por exemplo:
-# CLK_PERIOD=18 dc_shell -f synth/synth.tcl
-if {![info exists ::env(CLK_PERIOD)] || $::env(CLK_PERIOD) eq ""} {
-    error "A variável de ambiente CLK_PERIOD não foi definida. Execute, por exemplo: CLK_PERIOD=18 dc_shell -f synth/synth.tcl"
-}
-
-# Variável Tcl global, visível pelo arquivo vending.sdc.
-set ::CLK_PERIOD $::env(CLK_PERIOD)
-
-
-
-puts "INFO: synth.tcl - CLK_PERIOD = $::CLK_PERIOD ns"
-
-
-
-# -------------------------------------------------------------------------
 # Bibliotecas alvo e link
 # -------------------------------------------------------------------------
 set_app_var target_library [list \
@@ -73,8 +54,8 @@ set compile_autonogate true;       # Desabilita clock gating
 # -------------------------------------------------------------------------
 # Análise, síntese RTL e geração de relatórios para synth/reports
 # -------------------------------------------------------------------------
+set_app_var hdlin_sv_interface_only_modules {minisoc_pll_mock minisoc_memory}; # trata o PLL e a memória como caixas-pretas
 
-set_app_var hdlin_sv_interface_only_modules {minisoc_pll_mock}; # trata  o PLL como caixa preta
 analyze -format sverilog [list \
     $RTL_DIR/minisoc_pkg.sv \
     $RTL_DIR/minisoc_mem/minisoc_memory.sv $RTL_DIR/minisoc_pll/minisoc_pll_mock.sv \
@@ -86,23 +67,40 @@ analyze -format sverilog [list \
 ]
 
 elaborate $TOP
+
 current_design $TOP
+
 link
 
-# Carrega o SDC no mesmo contexto Tcl, permitindo o uso de ::CLK_PERIOD.
+# Carrega o SDC, onde os períodos dos clocks são definidos
+set_app_var timing_enable_multiple_clocks_per_reg true
 source $SYNTH_DIR/minisoc_top.sdc
 
-redirect $SYNTH_DIR/reports/check_design.rpt {
+redirect $SYNTH_DIR/reports/check_design_pre.rpt {
     check_design
 }
 
 # Arquivo SVF para verificação formal
 set_svf $SYNTH_DIR/reports/default.svf
 
+set_fix_hold [get_clocks {spi_sclk mem_clk}]; # manda DC resolvers hold violations
+
+
+
+#group_path -name clk     -weight 2
+#group_path -name sys_clk -weight 2 -critical_range 0.05
 
 compile_ultra -no_autoungroup
+
+compile_ultra -incremental
+
+
+
 #compile_ultra
 
+redirect $SYNTH_DIR/reports/check_design_post.rpt {
+    check_design
+}
 
 redirect $SYNTH_DIR/reports/report_area.rpt {
     report_area
@@ -112,6 +110,13 @@ redirect $SYNTH_DIR/reports/report_timing.rpt {
     report_timing -max_paths 10
 }
 
+redirect $SYNTH_DIR/reports/report_timing_hold.rpt {
+    report_timing -delay_type min -max_paths 10
+}
+
+redirect $SYNTH_DIR/reports/check_timing.rpt {
+    check_timing
+}
 
 redirect $SYNTH_DIR/reports/report_power.rpt {
     report_power
@@ -128,6 +133,3 @@ write -format verilog -hierarchy -output [file join $SYNTH_DIR "${TOP}_syn.v"]
 write -format ddc -hierarchy -output [file join $SYNTH_DIR "${TOP}_syn.ddc"]
 
 quit
-
-
-

@@ -16,7 +16,7 @@ O planejamento e estado das tarefas está no [backlog](docs/backlog.md).
 
 
 
-## Organização (semana 7)
+## Organização (semana 8)
 
 
 | Pasta | Conteúdo |
@@ -30,7 +30,7 @@ O planejamento e estado das tarefas está no [backlog](docs/backlog.md).
 | `libs/` | Bibliotecas, reservada. |
 
 
-## Executar testes das transformações (semana 7)
+## Executar testes das transformações (semana 8)
 
 
 ```bash
@@ -56,6 +56,7 @@ make synth    # Primeira síntese (WIP) — Semana 07
 - [Relatório da semana 5](docs/reports/semana_05.md)
 - [Relatório da semana 6](docs/reports/semana_06.md)
 - [Relatório da semana 7](docs/reports/semana_07.md)
+- [Relatório da semana 8](docs/reports/semana_08.md)
 - [Microarquitetura v1.0](docs/architecture/microarquitetura_v1.0.md)
 
 

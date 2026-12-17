@@ -2,7 +2,7 @@
 ****************************************
 check_design summary:
 Version:     X-2025.06-SP2
-Date:        Thu Dec 17 13:43:07 2026
+Date:        Thu Dec 17 14:18:29 2026
 ****************************************
 
                    Name                                            Total
@@ -13,31 +13,27 @@ Inputs/Outputs                                                    138
     Shorted outputs (LINT-31)                                      27
     Constant outputs (LINT-52)                                     20
 
-Cells                                                              16
-    Cells do not drive (LINT-1)                                    15
+Cells                                                              12
+    Cells do not drive (LINT-1)                                    11
     Connected to power or ground (LINT-32)                          1
 
-Designs                                                             1
-    Black box (LINT-55)                                             1
+Designs                                                             2
+    Black box (LINT-55)                                             2
 
 Nets                                                               28
     Unloaded nets (LINT-2)                                         28
 --------------------------------------------------------------------------------
 
-Warning: In design 'minisoc_spi', cell 'B_22' does not drive any nets. (LINT-1)
-Warning: In design 'minisoc_spi', cell 'C17434' does not drive any nets. (LINT-1)
-Warning: In design 'minisoc_spi', cell 'C17441' does not drive any nets. (LINT-1)
-Warning: In design 'minisoc_spi', cell 'C17462' does not drive any nets. (LINT-1)
-Warning: In design 'minisoc_aes_top', cell 'C6796' does not drive any nets. (LINT-1)
-Warning: In design 'minisoc_aes_top', cell 'C6805' does not drive any nets. (LINT-1)
-Warning: In design 'minisoc_aes_top', cell 'C6819' does not drive any nets. (LINT-1)
-Warning: In design 'minisoc_aes_top', cell 'C6820' does not drive any nets. (LINT-1)
-Warning: In design 'minisoc_aes_top', cell 'C6824' does not drive any nets. (LINT-1)
-Warning: In design 'minisoc_aes_top', cell 'C6858' does not drive any nets. (LINT-1)
-Warning: In design 'minisoc_aes_top', cell 'C6859' does not drive any nets. (LINT-1)
-Warning: In design 'minisoc_aes_key_exp', cell 'C10590' does not drive any nets. (LINT-1)
-Warning: In design 'minisoc_aes_key_exp', cell 'C10675' does not drive any nets. (LINT-1)
-Warning: In design 'minisoc_aes_key_exp', cell 'C10711' does not drive any nets. (LINT-1)
+Warning: In design 'minisoc_spi', cell 'B_9' does not drive any nets. (LINT-1)
+Warning: In design 'minisoc_spi', cell 'C7464' does not drive any nets. (LINT-1)
+Warning: In design 'minisoc_aes_top', cell 'C6807' does not drive any nets. (LINT-1)
+Warning: In design 'minisoc_aes_top', cell 'C6816' does not drive any nets. (LINT-1)
+Warning: In design 'minisoc_aes_top', cell 'C6821' does not drive any nets. (LINT-1)
+Warning: In design 'minisoc_aes_top', cell 'C6830' does not drive any nets. (LINT-1)
+Warning: In design 'minisoc_aes_top', cell 'C6834' does not drive any nets. (LINT-1)
+Warning: In design 'minisoc_aes_top', cell 'C6868' does not drive any nets. (LINT-1)
+Warning: In design 'minisoc_aes_top', cell 'C6869' does not drive any nets. (LINT-1)
+Warning: In design 'minisoc_aes_key_exp', cell 'C7130' does not drive any nets. (LINT-1)
 Warning: In design 'minisoc_aes_dp', cell 'C857' does not drive any nets. (LINT-1)
 Warning: In design 'minisoc_top', net 'system_control[4]' driven by pin 'u_minisoc_spi/system_control[4]' has no loads. (LINT-2)
 Warning: In design 'minisoc_top', net 'system_control[5]' driven by pin 'u_minisoc_spi/system_control[5]' has no loads. (LINT-2)
@@ -207,5 +203,6 @@ Warning: In design 'minisoc_aes_top', output port 'aes_status[15]' is connected 
 Warning: In design 'minisoc_aes_top', output port 'aes_status[14]' is connected directly to 'logic 0'. (LINT-52)
 Warning: In design 'minisoc_aes_top', output port 'aes_status[13]' is connected directly to 'logic 0'. (LINT-52)
 Warning: In design 'minisoc_aes_top', output port 'aes_status[12]' is connected directly to 'logic 0'. (LINT-52)
+Information: Design 'minisoc_memory' does not contain any cells or nets. (LINT-55)
 Information: Design 'minisoc_pll_mock' does not contain any cells or nets. (LINT-55)
 1

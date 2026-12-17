@@ -51,6 +51,9 @@ module minisoc_spi
     logic [31:0] reg_bank [0:(1 << REG_ADDR_WIDTH)-1]; // mesmo de efetuar 2^6 - 1
 
     logic reg_rwb, tx_toggle_q, tx_load_valid_q;
+    logic [15:0] read_sel_q, write_sel_q;
+    logic [31:0] bank_wdata_q, read_group_q [0:3];
+    logic read_reply_q;
     logic [PAYLOAD_WIDTH-1:0] reg_wdata, tx_data_spi_q;
     logic [TX_SYNC_STAGES-1:0] tx_sync_q;
 
@@ -114,6 +117,7 @@ module minisoc_spi
     assign reg_addr = rx_frame_ref_q[SPI_FRAME_WIDTH-2:SPI_FRAME_WIDTH-REG_ADDR_WIDTH-1];
     assign reg_wdata = rx_frame_ref_q[SPI_FRAME_WIDTH-REG_ADDR_WIDTH-3:0]; // mesmo de [PAYLOAD_WIDTH-1:0]
 
+    // Registra a decodificação antes de acessar o banco.
     always_ff @(posedge clk_ref or negedge rst_n) begin : REGISTER_BANK_LOGIC
         if (!rst_n) begin
             foreach (reg_bank[i])
@@ -122,27 +126,42 @@ module minisoc_spi
             reg_bank[6'h0D] <= VERSION;
             tx_data_ref_q <= '0;
             tx_toggle_q <= 1'b0;
+            read_sel_q <= '0;
+            write_sel_q <= '0;
+            read_reply_q <= 1'b0;
         end else begin
-            // Atualiza AES_STATUS e SYSTEM_STATUS.
+            for (int i = 0; i < 16; i++) begin
+                read_sel_q[i] <= rx_frame_valid_q && reg_rwb && (reg_addr == REG_ADDR_WIDTH'(i));
+                write_sel_q[i] <= rx_frame_valid_q && !reg_rwb && (reg_addr == REG_ADDR_WIDTH'(i));
+            end
+
             reg_bank[6'h0C] <= aes_status;
             reg_bank[6'h0F] <= {31'b0, o_locked};
-
-            // START retorna a zero após um ciclo de clk_ref, podendo ser perdido no AES.
-            // No AES, deve ser corretamente transferido para sys_clk
             reg_bank[6'h0B][0] <= 1'b0;
 
-            if (rx_frame_valid_q) begin // Novo frame SPI recebido.
-//              if (!reg_rwb && !reg_bank[6'h0C][0]) begin // Operação de escrita. Bloqueada caso o AES esteja ocupado (BUSY).
-                if (!reg_rwb) begin // Operação de escrita, sem decisão adicional, visando seguir DV_BlockGuide_MiniSoCAES_v1.0.0 de forma estrita
-                    if ((reg_addr <= 6'h0B) || (reg_addr == 6'h0E)) // ignora o NOP (0x3F) da segunda transação
-                        reg_bank[reg_addr] <= reg_wdata;
-                end else if (reg_rwb) begin // Operação de leitura.
-                    if (reg_addr <= 6'h0F) begin
-                        tx_data_ref_q <= reg_bank[reg_addr];
-                        tx_toggle_q <= ~tx_toggle_q;
-                    end
-                end
+            for (int i = 0; i < 12; i++)
+                if (write_sel_q[i])
+                    reg_bank[i] <= bank_wdata_q;
+
+            if (write_sel_q[14])
+                reg_bank[6'h0E] <= bank_wdata_q;
+
+            read_reply_q <= |read_sel_q;
+            if (read_reply_q) begin
+                tx_data_ref_q <= {8'b0, read_group_q[0] | read_group_q[1] |
+                                        read_group_q[2] | read_group_q[3]};
+                tx_toggle_q <= ~tx_toggle_q;
             end
+        end
+    end
+
+    always_ff @(posedge clk_ref) begin
+        bank_wdata_q <= reg_wdata;
+        for (int g = 0; g < 4; g++) begin
+            read_group_q[g] <= ({32{read_sel_q[4*g]}}   & reg_bank[4*g])   |
+                               ({32{read_sel_q[4*g+1]}} & reg_bank[4*g+1]) |
+                               ({32{read_sel_q[4*g+2]}} & reg_bank[4*g+2]) |
+                               ({32{read_sel_q[4*g+3]}} & reg_bank[4*g+3]);
         end
     end
 

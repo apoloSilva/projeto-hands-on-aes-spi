@@ -88,6 +88,8 @@ wave:
 synth: clean_synth
 	CLK_PERIOD=0.5 dc_shell -f $(SYNTH_DIR)/synth.tcl
 
+
+
 # ==========================================
 # Verificação formal usando formality  (não implementado)
 # ==========================================
