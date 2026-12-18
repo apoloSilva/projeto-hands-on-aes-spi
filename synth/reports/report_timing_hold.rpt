@@ -6,7 +6,7 @@ Report : timing
         -max_paths 10
 Design : minisoc_top
 Version: X-2025.06-SP2
-Date   : Thu Dec 17 14:23:16 2026
+Date   : Thu Dec 17 23:25:03 2026
 ****************************************
 
  # A fanout number of 1000 was used for high fanout net computations.
@@ -740,7 +740,7 @@ Wire Load Model Mode: enclosed
                                                           0.00 #     0.00 r
   u_minisoc_aes_top/u_minisoc_aes_key_exp/key_done_reg/Q (DFFARX1_RVT)
                                                           0.09       0.09 f
-  u_minisoc_aes_top/u_minisoc_aes_key_exp/U1864/Y (AO21X1_RVT)
+  u_minisoc_aes_top/u_minisoc_aes_key_exp/U1843/Y (AO21X1_RVT)
                                                           0.04       0.13 f
   u_minisoc_aes_top/u_minisoc_aes_key_exp/key_done_reg/D (DFFARX1_RVT)
                                                           0.01       0.14 f
@@ -780,9 +780,9 @@ Wire Load Model Mode: enclosed
                                                           0.00 #     0.00 r
   u_minisoc_aes_top/u_minisoc_aes_key_exp/w_reg[35][31]/QN (DFFARX1_RVT)
                                                           0.06       0.06 f
-  u_minisoc_aes_top/u_minisoc_aes_key_exp/U334/Y (MUX21X1_RVT)
+  u_minisoc_aes_top/u_minisoc_aes_key_exp/U327/Y (MUX21X1_RVT)
                                                           0.05       0.11 f
-  u_minisoc_aes_top/u_minisoc_aes_key_exp/U335/Y (INVX0_RVT)
+  u_minisoc_aes_top/u_minisoc_aes_key_exp/U328/Y (INVX0_RVT)
                                                           0.02       0.13 r
   u_minisoc_aes_top/u_minisoc_aes_key_exp/w_reg[35][31]/D (DFFARX1_RVT)
                                                           0.01       0.14 r
@@ -822,9 +822,9 @@ Wire Load Model Mode: enclosed
                                                           0.00 #     0.00 r
   u_minisoc_aes_top/u_minisoc_aes_key_exp/w_reg[35][29]/QN (DFFARX1_RVT)
                                                           0.06       0.06 f
-  u_minisoc_aes_top/u_minisoc_aes_key_exp/U248/Y (MUX21X1_RVT)
+  u_minisoc_aes_top/u_minisoc_aes_key_exp/U231/Y (MUX21X1_RVT)
                                                           0.05       0.11 f
-  u_minisoc_aes_top/u_minisoc_aes_key_exp/U249/Y (INVX0_RVT)
+  u_minisoc_aes_top/u_minisoc_aes_key_exp/U232/Y (INVX0_RVT)
                                                           0.02       0.13 r
   u_minisoc_aes_top/u_minisoc_aes_key_exp/w_reg[35][29]/D (DFFARX1_RVT)
                                                           0.01       0.14 r
@@ -896,7 +896,7 @@ Wire Load Model Mode: enclosed
                                                           0.00 #     0.00 r
   u_minisoc_aes_top/u_minisoc_aes_key_exp/w_reg[43][6]/Q (DFFARX1_RVT)
                                                           0.09       0.09 f
-  u_minisoc_aes_top/u_minisoc_aes_key_exp/U738/Y (MUX21X1_RVT)
+  u_minisoc_aes_top/u_minisoc_aes_key_exp/U723/Y (MUX21X1_RVT)
                                                           0.05       0.14 f
   u_minisoc_aes_top/u_minisoc_aes_key_exp/w_reg[43][6]/D (DFFARX1_RVT)
                                                           0.01       0.15 f
@@ -936,7 +936,7 @@ Wire Load Model Mode: enclosed
                                                           0.00 #     0.00 r
   u_minisoc_aes_top/u_minisoc_aes_key_exp/w_reg[43][5]/Q (DFFARX1_RVT)
                                                           0.09       0.09 f
-  u_minisoc_aes_top/u_minisoc_aes_key_exp/U94/Y (MUX21X1_RVT)
+  u_minisoc_aes_top/u_minisoc_aes_key_exp/U1187/Y (MUX21X1_RVT)
                                                           0.05       0.14 f
   u_minisoc_aes_top/u_minisoc_aes_key_exp/w_reg[43][5]/D (DFFARX1_RVT)
                                                           0.01       0.15 f
@@ -976,7 +976,7 @@ Wire Load Model Mode: enclosed
                                                           0.00 #     0.00 r
   u_minisoc_aes_top/u_minisoc_aes_key_exp/w_reg[43][4]/Q (DFFARX1_RVT)
                                                           0.09       0.09 f
-  u_minisoc_aes_top/u_minisoc_aes_key_exp/U1025/Y (MUX21X1_RVT)
+  u_minisoc_aes_top/u_minisoc_aes_key_exp/U1008/Y (MUX21X1_RVT)
                                                           0.05       0.14 f
   u_minisoc_aes_top/u_minisoc_aes_key_exp/w_reg[43][4]/D (DFFARX1_RVT)
                                                           0.01       0.15 f
@@ -1016,7 +1016,7 @@ Wire Load Model Mode: enclosed
                                                           0.00 #     0.00 r
   u_minisoc_aes_top/u_minisoc_aes_key_exp/w_reg[43][3]/Q (DFFARX1_RVT)
                                                           0.09       0.09 f
-  u_minisoc_aes_top/u_minisoc_aes_key_exp/U1195/Y (MUX21X1_RVT)
+  u_minisoc_aes_top/u_minisoc_aes_key_exp/U1179/Y (MUX21X1_RVT)
                                                           0.05       0.14 f
   u_minisoc_aes_top/u_minisoc_aes_key_exp/w_reg[43][3]/D (DFFARX1_RVT)
                                                           0.01       0.15 f
@@ -1056,7 +1056,7 @@ Wire Load Model Mode: enclosed
                                                           0.00 #     0.00 r
   u_minisoc_aes_top/u_minisoc_aes_key_exp/w_reg[43][2]/Q (DFFARX1_RVT)
                                                           0.09       0.09 f
-  u_minisoc_aes_top/u_minisoc_aes_key_exp/U659/Y (MUX21X1_RVT)
+  u_minisoc_aes_top/u_minisoc_aes_key_exp/U644/Y (MUX21X1_RVT)
                                                           0.05       0.14 f
   u_minisoc_aes_top/u_minisoc_aes_key_exp/w_reg[43][2]/D (DFFARX1_RVT)
                                                           0.01       0.15 f
@@ -1096,7 +1096,7 @@ Wire Load Model Mode: enclosed
                                                           0.00 #     0.00 r
   u_minisoc_aes_top/u_minisoc_aes_key_exp/w_reg[43][0]/Q (DFFARX1_RVT)
                                                           0.09       0.09 f
-  u_minisoc_aes_top/u_minisoc_aes_key_exp/U898/Y (MUX21X1_RVT)
+  u_minisoc_aes_top/u_minisoc_aes_key_exp/U864/Y (MUX21X1_RVT)
                                                           0.05       0.14 f
   u_minisoc_aes_top/u_minisoc_aes_key_exp/w_reg[43][0]/D (DFFARX1_RVT)
                                                           0.01       0.15 f

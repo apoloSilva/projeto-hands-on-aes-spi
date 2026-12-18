@@ -38,8 +38,8 @@ module minisoc_aes_top
     logic [127:0] memory_block_q; // guarda as palavras lidas da memória
     logic [127:0] cbc_chain_q, aes_block_in, mem_result_block;
     logic [127:0] iv_q;
-    logic [63:0]  counter_q, counter_next_q;
-    logic [7:0]   counter_byte_full_q, counter_carry_q;
+    logic [63:0]  counter_q, counter_next;
+
 
     logic key_done, read_done, write_done;
     logic read_pending_q, start_sys, invalid_cfg;
@@ -228,7 +228,7 @@ module minisoc_aes_top
                         if (mode_q == MODE_CBC) 
                             cbc_chain_q <= decrypt_q ? memory_block_q : result_block;
                         else if (mode_q == MODE_CTR)
-                            counter_q <= counter_next_q;
+                            counter_q <= counter_next;
                            
                     end else begin
                         state_q <= ST_WRITE_BLOCK;
@@ -298,18 +298,12 @@ module minisoc_aes_top
     end
 
     // Calcula o próximo contador enquanto o bloco atual está em processamento.
-    assign counter_carry_q[0] = 1'b1;
-    for (genvar b = 0; b < 8; b++) begin : g_counter
-        if (b > 0) begin : g_carry
-            always_ff @(posedge sys_clk)
-                counter_carry_q[b] <= &counter_byte_full_q[b-1:0];
-        end
+		// Incrementador de 64 bits da 	 DesignWare.
+		DW01_inc #(.width(64)) u_counter_inc (
+				.A(counter_q),
+				.SUM(counter_next)
+		);
 
-        always_ff @(posedge sys_clk) begin
-            counter_byte_full_q[b] <= &counter_q[8*b +: 8];
-            counter_next_q[8*b +: 8] <= counter_q[8*b +: 8] + 8'(counter_carry_q[b]);
-        end
-    end
 
     // ========================================================
     // 6. Saída de status

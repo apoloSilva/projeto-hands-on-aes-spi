@@ -43,6 +43,11 @@ module minisoc_spi
     localparam int CPHA = SPI_MODE[0];
     localparam int RX_SYNC_STAGES = 4;
     localparam int TX_SYNC_STAGES = 8;
+		localparam int NUM_REGS_USED = 16; // KEY (4), IV (4), COUNTER (2), NUM_BLOCKS, AES_CONTROL, AES_STATUS, VERSION, SYSTEM_CONTROL e SYSTEM_STATUS
+		localparam int NUM_READ_GROUPS = NUM_REGS_USED/4; // quatro registradores por grupo de leitura
+
+		logic [31:0] read_group_q [0:NUM_READ_GROUPS-1];
+		logic read_reply_q;
 
     logic [SPI_FRAME_WIDTH-1:0] rx_shift_q, rx_frame_ref_q, tx_data_ref_q;
     logic [$clog2(SPI_FRAME_WIDTH)+1:0] rx_bit_ctr, tx_bit_ctr;
@@ -51,9 +56,8 @@ module minisoc_spi
     logic [31:0] reg_bank [0:(1 << REG_ADDR_WIDTH)-1]; // mesmo de efetuar 2^6 - 1
 
     logic reg_rwb, tx_toggle_q, tx_load_valid_q;
-    logic [15:0] read_sel_q, write_sel_q;
-    logic [31:0] bank_wdata_q, read_group_q [0:3];
-    logic read_reply_q;
+    logic [NUM_REGS_USED-1:0] read_sel_q, write_sel_q;
+    logic [31:0] bank_wdata_q;
     logic [PAYLOAD_WIDTH-1:0] reg_wdata, tx_data_spi_q;
     logic [TX_SYNC_STAGES-1:0] tx_sync_q;
 
@@ -109,7 +113,7 @@ module minisoc_spi
     end
 
     // ========================================================
-    // 3. REGISTER_BANK_LOGIC
+    // 3. REGISTER_BANK_LOGIC - estratégia adotada na semana para fechar o timing no banco de registrador
     // ========================================================
 
     // Extrai cada campo do frame.
@@ -117,7 +121,7 @@ module minisoc_spi
     assign reg_addr = rx_frame_ref_q[SPI_FRAME_WIDTH-2:SPI_FRAME_WIDTH-REG_ADDR_WIDTH-1];
     assign reg_wdata = rx_frame_ref_q[SPI_FRAME_WIDTH-REG_ADDR_WIDTH-3:0]; // mesmo de [PAYLOAD_WIDTH-1:0]
 
-    // Registra a decodificação antes de acessar o banco.
+    // Registra a decodificação antes de acessar o banco
     always_ff @(posedge clk_ref or negedge rst_n) begin : REGISTER_BANK_LOGIC
         if (!rst_n) begin
             foreach (reg_bank[i])
@@ -126,30 +130,41 @@ module minisoc_spi
             reg_bank[6'h0D] <= VERSION;
             tx_data_ref_q <= '0;
             tx_toggle_q <= 1'b0;
-            read_sel_q <= '0;
-            write_sel_q <= '0;
-            read_reply_q <= 1'b0;
+            read_sel_q <= '0; // selectiona o registrador para leitura
+            write_sel_q <= '0; // sleciona o registrador para escrita
+						read_reply_q <= 1'b0;
+						
         end else begin
-            for (int i = 0; i < 16; i++) begin
-                read_sel_q[i] <= rx_frame_valid_q && reg_rwb && (reg_addr == REG_ADDR_WIDTH'(i));
-                write_sel_q[i] <= rx_frame_valid_q && !reg_rwb && (reg_addr == REG_ADDR_WIDTH'(i));
+						// a função desse for é apenas gerar um sinal de habilitação individual para um dos NUM_REGS_USED a cada ciclo de clock
+            for (int i = 0; i < NUM_REGS_USED; i++) begin
+                read_sel_q[i] <= rx_frame_valid_q && reg_rwb && (reg_addr == REG_ADDR_WIDTH'(i)); // leitura
+                write_sel_q[i] <= rx_frame_valid_q && !reg_rwb && (reg_addr == REG_ADDR_WIDTH'(i)); // escrita
             end
-
+						
+						// registradores do núcleo AES são atualizados a cada ciclo de clock
             reg_bank[6'h0C] <= aes_status;
             reg_bank[6'h0F] <= {31'b0, o_locked};
             reg_bank[6'h0B][0] <= 1'b0;
-
+						
+						// na mesma que borda que os bits em bank_wdata_q são atualizados (bank_wdata_q <= reg_wdata) no próximo always_ff, 
+						// ocorre a habilitação de escrita (write_sel_q)
+						// logo, a escrita em reg_bank[i] ocorre apenas no próximo ciclo de clock
             for (int i = 0; i < 12; i++)
                 if (write_sel_q[i])
                     reg_bank[i] <= bank_wdata_q;
 
             if (write_sel_q[14])
                 reg_bank[6'h0E] <= bank_wdata_q;
-
-            read_reply_q <= |read_sel_q;
+ 
+						// read_reply_q transfere o valor do registrador para tx_data_ref_q inverte tx_toggle_q 
+						// apenas se algum registrador estiver selecionado para leitura
+						// ler o registrador de acordo com o valor em read_sel_q
+						read_reply_q <= |read_sel_q;
             if (read_reply_q) begin
-                tx_data_ref_q <= {8'b0, read_group_q[0] | read_group_q[1] |
-                                        read_group_q[2] | read_group_q[3]};
+								// estratégia para diminuir a  lógica combinacional entre os registradores
+								// dvidindo a leitura em 4 blocos de forma a reduzir a progração de seleçaõ entre os registradores
+								tx_data_ref_q <= {8'b0, read_group_q[0] | read_group_q[1] | read_group_q[2] | read_group_q[3]};
+
                 tx_toggle_q <= ~tx_toggle_q;
             end
         end
@@ -157,12 +172,16 @@ module minisoc_spi
 
     always_ff @(posedge clk_ref) begin
         bank_wdata_q <= reg_wdata;
-        for (int g = 0; g < 4; g++) begin
-            read_group_q[g] <= ({32{read_sel_q[4*g]}}   & reg_bank[4*g])   |
-                               ({32{read_sel_q[4*g+1]}} & reg_bank[4*g+1]) |
-                               ({32{read_sel_q[4*g+2]}} & reg_bank[4*g+2]) |
-                               ({32{read_sel_q[4*g+3]}} & reg_bank[4*g+3]);
-        end
+				
+				// o for abaixo descrever quatro multiplexadores
+				for (int g = 0; g < NUM_READ_GROUPS; g++) begin // selecionado primero o grupo
+						// cada iteração descreve a lógica de um grupo
+						// cada grupo e registrado é selecionado em paraelo, diiminuir a lógica combinacional entre os registrades
+						read_group_q[g] <= ({32{read_sel_q[4*g]}}   & reg_bank[4*g])   |
+															 ({32{read_sel_q[4*g+1]}} & reg_bank[4*g+1]) |
+															 ({32{read_sel_q[4*g+2]}} & reg_bank[4*g+2]) |
+															 ({32{read_sel_q[4*g+3]}} & reg_bank[4*g+3]);
+				end
     end
 
     // Atribui os valores dos registradores aos sinais externos.

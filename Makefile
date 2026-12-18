@@ -6,6 +6,9 @@ TB_DIR     := sim
 SYNTH_DIR  := synth
 FORMAL_DIR := fm
 SIM_OUT := build/sim
+
+DW_SIM_DIR := /Tools/synopsys/syn/X-2025.06-SP2/dw/sim_ver
+
 GATE_OUT := build/gate
 
 # ==========================================
@@ -42,7 +45,7 @@ TIMESCALE ?= 1ns/1ps
 # ==========================================
 # Flags das ferramentas comerciais
 # ==========================================
-VLOGAN_FLAGS = -full64 -sverilog -kdb +lint=all +define+FSDB +incdir+$(abspath $(TB_DIR))
+VLOGAN_FLAGS = -full64 -sverilog -kdb +lint=all +define+FSDB +incdir+$(abspath $(TB_DIR)) -y $(DW_SIM_DIR) +libext+.v
 VCS_FLAGS = -full64 -timescale=$(TIMESCALE) -debug_access+all -kdb
 
 # ==========================================

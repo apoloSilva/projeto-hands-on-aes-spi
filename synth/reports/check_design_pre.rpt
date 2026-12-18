@@ -2,7 +2,7 @@
 ****************************************
 check_design summary:
 Version:     X-2025.06-SP2
-Date:        Thu Dec 17 14:18:29 2026
+Date:        Thu Dec 17 23:20:44 2026
 ****************************************
 
                    Name                                            Total
@@ -26,13 +26,13 @@ Nets                                                               28
 
 Warning: In design 'minisoc_spi', cell 'B_9' does not drive any nets. (LINT-1)
 Warning: In design 'minisoc_spi', cell 'C7464' does not drive any nets. (LINT-1)
+Warning: In design 'minisoc_aes_top', cell 'C6793' does not drive any nets. (LINT-1)
+Warning: In design 'minisoc_aes_top', cell 'C6802' does not drive any nets. (LINT-1)
 Warning: In design 'minisoc_aes_top', cell 'C6807' does not drive any nets. (LINT-1)
 Warning: In design 'minisoc_aes_top', cell 'C6816' does not drive any nets. (LINT-1)
-Warning: In design 'minisoc_aes_top', cell 'C6821' does not drive any nets. (LINT-1)
-Warning: In design 'minisoc_aes_top', cell 'C6830' does not drive any nets. (LINT-1)
-Warning: In design 'minisoc_aes_top', cell 'C6834' does not drive any nets. (LINT-1)
-Warning: In design 'minisoc_aes_top', cell 'C6868' does not drive any nets. (LINT-1)
-Warning: In design 'minisoc_aes_top', cell 'C6869' does not drive any nets. (LINT-1)
+Warning: In design 'minisoc_aes_top', cell 'C6820' does not drive any nets. (LINT-1)
+Warning: In design 'minisoc_aes_top', cell 'C6854' does not drive any nets. (LINT-1)
+Warning: In design 'minisoc_aes_top', cell 'C6855' does not drive any nets. (LINT-1)
 Warning: In design 'minisoc_aes_key_exp', cell 'C7130' does not drive any nets. (LINT-1)
 Warning: In design 'minisoc_aes_dp', cell 'C857' does not drive any nets. (LINT-1)
 Warning: In design 'minisoc_top', net 'system_control[4]' driven by pin 'u_minisoc_spi/system_control[4]' has no loads. (LINT-2)
